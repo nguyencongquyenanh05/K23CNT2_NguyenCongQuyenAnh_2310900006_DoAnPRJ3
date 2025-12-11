@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng Nhập - Ncqa Shop</title>
+    <style>
+        body { background: linear-gradient(to right, #e2e2e2, #c9d6ff); font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 350px; text-align: center; }
+        .title { font-size: 24px; font-weight: bold; margin-bottom: 20px; color: #333; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 5px; color: #666; font-size: 14px; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: #512da8; }
+        .btn { width: 100%; padding: 12px; background: #512da8; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        .btn:hover { background: #311b92; }
+        .link { margin-top: 15px; font-size: 14px; }
+        .link a { color: #512da8; text-decoration: none; font-weight: bold; }
+        .link a:hover { text-decoration: underline; }
+        .alert { padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 14px; }
+        .alert-error { background: #ffdddd; color: #d8000c; border: 1px solid #d8000c; }
+        .alert-success { background: #ddffdd; color: #4f8a10; border: 1px solid #4f8a10; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="title">MỪNG BẠN TRỞ LẠI!</div>
+
+    <div th:if="${param.error}" class="alert alert-error">Sai tên đăng nhập hoặc mật khẩu!</div>
+    <div th:if="${param.logout}" class="alert alert-success">Đã đăng xuất thành công.</div>
+    <div th:if="${param.success}" class="alert alert-success">Đăng ký thành công! Hãy đăng nhập.</div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="input-group">
+            <label>Tên đăng nhập</label>
+            <input type="text" name="username" required placeholder="Nhập username...">
+        </div>
+        <div class="input-group">
+            <label>Mật khẩu</label>
+            <input type="password" name="password" required placeholder="Nhập mật khẩu...">
+        </div>
+
+        <button type="submit" class="btn">ĐĂNG NHẬP</button>
+    </form>
+
+    <div class="link">
+        Chưa có tài khoản? <a href="/register">Đăng ký ngay</a>
+    </div>
+    <div class="link" style="margin-top: 5px;">
+        <a href="/" style="color: #666;">← Về trang chủ</a>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Xử Lý Đơn Hàng - Staff Portal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary fw-bold"><i class="fa-solid fa-truck-ramp-box"></i> TRUNG TÂM XỬ LÝ ĐƠN HÀNG</h2>
+        <div>
+            <a href="/staff/tasks" class="btn btn-outline-secondary me-2">Xem Công Việc</a>
+            <a href="/" class="btn btn-dark">Về Trang Chủ</a>
+        </div>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body">
+            <table class="table table-hover align-middle text-center">
+                <thead class="table-dark">
+                <tr>
+                    <th>Mã Đơn</th>
+                    <th>Khách Hàng</th>
+                    <th>Tổng Tiền</th>
+                    <th>Trạng Thái Hiện Tại</th>
+                    <th>Hành Động Của Bạn</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td th:text="'#' + ${o.id}" class="fw-bold"></td>
+                    <td class="text-start">
+                        <div th:text="${o.customerName}" class="fw-bold"></div>
+                        <div class="small text-muted" th:text="${o.address}"></div>
+                    </td>
+                    <td th:text="${#numbers.formatDecimal(o.totalPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'" class="fw-bold text-danger"></td>
+
+                    <td>
+                        <span th:if="${o.status == 0}" class="badge bg-secondary">Chờ xử lý</span>
+                        <span th:if="${o.status == 1}" class="badge bg-info text-dark">Đã đóng gói</span>
+                        <span th:if="${o.status == 2}" class="badge bg-warning text-dark"><i class="fa-solid fa-truck"></i> Đang giao</span>
+                        <span th:if="${o.status == 3}" class="badge bg-success"><i class="fa-solid fa-check"></i> Hoàn thành</span>
+                        <span th:if="${o.status == 4}" class="badge bg-danger">Đã hủy</span>
+                    </td>
+
+                    <td>
+                        <a th:if="${o.status == 0}"
+                           th:href="@{/staff/order/update/{id}/1(id=${o.id})}"
+                           class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-box-open"></i> Xác Nhận & Đóng Gói
+                        </a>
+
+                        <a th:if="${o.status == 1}"
+                           th:href="@{/staff/order/update/{id}/2(id=${o.id})}"
+                           class="btn btn-warning btn-sm fw-bold">
+                            <i class="fa-solid fa-truck-fast"></i> Mang Đi Giao
+                        </a>
+
+                        <a th:if="${o.status == 2}"
+                           th:href="@{/staff/order/update/{id}/3(id=${o.id})}"
+                           class="btn btn-success btn-sm"
+                           onclick="return confirm('Xác nhận khách đã nhận hàng?')">
+                            <i class="fa-solid fa-check-double"></i> Đã Giao Xong
+                        </a>
+
+                        <span th:if="${o.status >= 3}" class="text-muted small">
+                                <i class="fa-solid fa-lock"></i> Đã chốt
+                            </span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

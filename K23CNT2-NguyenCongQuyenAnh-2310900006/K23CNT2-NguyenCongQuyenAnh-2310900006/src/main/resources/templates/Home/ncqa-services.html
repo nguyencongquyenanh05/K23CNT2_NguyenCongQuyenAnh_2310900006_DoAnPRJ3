@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dịch Vụ - Ncqa Models</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .service-card {
+            text-align: center; padding: 30px; border: 1px solid #eee; border-radius: 15px;
+            transition: 0.3s; background: white; height: 100%;
+        }
+        .service-card:hover { transform: translateY(-10px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-color: #ff6b6b; }
+        .icon-box {
+            width: 80px; height: 80px; background: #fff0f0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+            color: #ff6b6b; font-size: 32px; transition: 0.3s;
+        }
+        .service-card:hover .icon-box { background: #ff6b6b; color: white; }
+        .service-title { font-weight: bold; margin-bottom: 15px; color: #2f3542; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div th:replace="~{Fragments/_ncqaheader :: header}"></div>
+
+<div class="bg-dark text-white text-center py-5 mb-5" style="background: linear-gradient(135deg, #2f3542, #ff6b6b);">
+    <h1 class="fw-bold">DỊCH VỤ CỦA CHÚNG TÔI</h1>
+    <p>Mang đến trải nghiệm chơi mô hình đẳng cấp nhất</p>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="service-card">
+                <div class="icon-box"><i class="fa-solid fa-truck-fast"></i></div>
+                <h4 class="service-title">Giao Hàng Siêu Tốc</h4>
+                <p class="text-muted">Nhận hàng trong 2h tại nội thành. Đóng gói chống sốc 3 lớp an toàn tuyệt đối cho mô hình.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="service-card">
+                <div class="icon-box"><i class="fa-solid fa-gifts"></i></div>
+                <h4 class="service-title">Gói Quà Nghệ Thuật</h4>
+                <p class="text-muted">Dịch vụ gói quà miễn phí với giấy gói cao cấp, kèm thiệp viết tay cho những dịp đặc biệt.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="service-card">
+                <div class="icon-box"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <h4 class="service-title">Bảo Hành & Sửa Chữa</h4>
+                <p class="text-muted">Hỗ trợ sửa chữa, thay thế khớp gãy cho Gundam, Figure. Bảo hành chính hãng 12 tháng.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="service-card">
+                <div class="icon-box"><i class="fa-solid fa-earth-americas"></i></div>
+                <h4 class="service-title">Order Hàng Hiếm</h4>
+                <p class="text-muted">Nhận tìm và đặt mua các mẫu mô hình Limited, hàng hiếm từ Nhật Bản và Mỹ.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="service-card">
+                <div class="icon-box"><i class="fa-solid fa-paintbrush"></i></div>
+                <h4 class="service-title">Custom & Sơn Mô Hình</h4>
+                <p class="text-muted">Dịch vụ sơn lại, làm cũ (weathering) hoặc độ chế mô hình theo yêu cầu riêng của khách.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="service-card">
+                <div class="icon-box"><i class="fa-solid fa-headset"></i></div>
+                <h4 class="service-title">Tư Vấn 24/7</h4>
+                <p class="text-muted">Đội ngũ chuyên gia am hiểu mô hình luôn sẵn sàng tư vấn cách chơi và trưng bày.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

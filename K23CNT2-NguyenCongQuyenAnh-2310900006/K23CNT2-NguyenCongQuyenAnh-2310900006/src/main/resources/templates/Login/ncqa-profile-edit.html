@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sửa Hồ Sơ - Ncqa Store</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{Fragments/_ncqaheader :: header}"></div>
+
+<div class="container mt-5">
+    <div class="card mx-auto shadow" style="max-width: 600px;">
+        <div class="card-header bg-warning text-dark text-center">
+            <h3><i class="fa-solid fa-user-pen"></i> CẬP NHẬT THÔNG TIN</h3>
+        </div>
+        <div class="card-body p-4">
+            <form action="/profile/save" method="post" th:object="${user}">
+
+                <input type="hidden" th:field="*{id}">
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tên đăng nhập (Không thể sửa):</label>
+                    <input type="text" class="form-control bg-light" th:field="*{username}" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Họ và Tên:</label>
+                    <input type="text" class="form-control" th:field="*{fullName}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email:</label>
+                    <input type="email" class="form-control" th:field="*{email}" required>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success w-50">Lưu Thay Đổi</button>
+                    <a href="/profile" class="btn btn-secondary w-50">Hủy Bỏ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

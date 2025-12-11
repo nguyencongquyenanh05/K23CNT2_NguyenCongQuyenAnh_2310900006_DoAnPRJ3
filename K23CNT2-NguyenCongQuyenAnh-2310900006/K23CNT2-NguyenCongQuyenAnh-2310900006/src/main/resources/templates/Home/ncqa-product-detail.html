@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi Tiết Sản Phẩm - Ncqa Models</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{Fragments/_ncqaheader :: header}"></div>
+
+<div class="container py-5">
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/products" class="text-decoration-none">Sản phẩm</a></li>
+            <li class="breadcrumb-item active" aria-current="page" th:text="${product.name}">Tên SP</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm p-4">
+        <div class="row">
+            <div class="col-md-6 text-center">
+                <img th:src="${product.image}" class="img-fluid rounded"
+                     style="max-height: 450px; object-fit: contain;"
+                     onerror="this.src='https://via.placeholder.com/500?text=No+Image'">
+            </div>
+
+            <div class="col-md-6">
+                <h2 class="fw-bold text-dark" th:text="${product.name}">Tên Sản Phẩm</h2>
+
+                <div class="mb-3">
+                    <span class="badge bg-warning text-dark me-2" th:text="${product.category}">CATEGORY</span>
+                    <span class="text-warning">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </span>
+                </div>
+
+                <h3 class="text-danger fw-bold mb-4"
+                    th:text="${#numbers.formatDecimal(product.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">
+                    500.000 đ
+                </h3>
+
+                <p class="text-muted mb-4">
+                    Mô hình chính hãng, chi tiết sắc nét. Thích hợp để trưng bày hoặc làm quà tặng.
+                    Sản phẩm được đóng gói cẩn thận, bao gồm hộp và phụ kiện đi kèm.
+                </p>
+
+                <div class="d-grid gap-2">
+                    <a th:href="@{/cart/add/{id}(id=${product.id})}" class="btn btn-danger btn-lg fw-bold">
+                        <i class="fa-solid fa-cart-plus"></i> THÊM VÀO GIỎ NGAY
+                    </a>
+                    <a href="/products" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left"></i> Tiếp tục xem sản phẩm khác
+                    </a>
+                </div>
+
+                <div class="mt-4 pt-3 border-top">
+                    <p class="mb-1"><i class="fa-solid fa-check text-success"></i> Hàng chính hãng 100%</p>
+                    <p class="mb-1"><i class="fa-solid fa-check text-success"></i> Miễn phí vận chuyển đơn > 500k</p>
+                    <p class="mb-1"><i class="fa-solid fa-check text-success"></i> Bảo hành gãy vỡ khi vận chuyển</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng Ký - Ncqa Shop</title>
+    <style>
+        body { background: linear-gradient(to right, #c9d6ff, #e2e2e2); font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 350px; text-align: center; }
+        .title { font-size: 24px; font-weight: bold; margin-bottom: 20px; color: #333; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 5px; color: #666; font-size: 14px; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: #ff416c; }
+        .btn { width: 100%; padding: 12px; background: #ff416c; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        .btn:hover { background: #ff4b2b; }
+        .link { margin-top: 15px; font-size: 14px; }
+        .link a { color: #ff416c; text-decoration: none; font-weight: bold; }
+        .link a:hover { text-decoration: underline; }
+        .alert-error { background: #ffdddd; color: #d8000c; border: 1px solid #d8000c; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 14px;}
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="title">TẠO TÀI KHOẢN</div>
+
+    <div th:if="${param.error}" class="alert-error">Tên đăng nhập đã tồn tại!</div>
+
+    <form th:action="@{/register}" th:object="${user}" method="post">
+        <div class="input-group">
+            <label>Tên đăng nhập</label>
+            <input type="text" th:field="*{username}" required placeholder="VD: ncqa123">
+        </div>
+
+        <div class="input-group">
+            <label>Họ và Tên</label>
+            <input type="text" th:field="*{fullName}" required placeholder="VD: Nguyễn Văn A">
+        </div>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" th:field="*{email}" required placeholder="VD: email@gmail.com">
+        </div>
+
+        <div class="input-group">
+            <label>Mật khẩu</label>
+            <input type="password" th:field="*{password}" required placeholder="Nhập mật khẩu...">
+        </div>
+
+        <button type="submit" class="btn">ĐĂNG KÝ</button>
+    </form>
+
+    <div class="link">
+        Đã có tài khoản? <a href="/login">Đăng nhập ngay</a>
+    </div>
+</div>
+
+</body>
+</html>

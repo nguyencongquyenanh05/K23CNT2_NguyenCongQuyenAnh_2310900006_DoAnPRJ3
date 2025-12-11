@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ncqa Models - Thế Giới Đồ Chơi</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f9f9f9; }
+
+        /* --- CAROUSEL (SLIDER ẢNH) --- */
+        .carousel-item {
+            height: 500px;
+            background-color: #000;
+        }
+        .carousel-item img {
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            opacity: 0.8;
+        }
+        .carousel-caption {
+            bottom: 30%;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8);
+        }
+        .carousel-caption h1 {
+            font-size: 3.5rem; font-weight: 800; text-transform: uppercase; margin-bottom: 10px;
+        }
+        .btn-cta {
+            background: #ff6b6b; color: white; padding: 12px 35px; border-radius: 50px;
+            font-size: 18px; font-weight: bold; border: none; transition: 0.3s;
+            text-decoration: none; display: inline-block; margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        .btn-cta:hover { background: #ff4757; transform: translateY(-3px); color: white; }
+
+        /* --- PRODUCT SECTION --- */
+        .section-title {
+            text-align: center; margin: 50px 0 40px;
+            font-size: 2rem; font-weight: 800; color: #2f3542;
+            position: relative;
+        }
+        .section-title::after {
+            content: ''; display: block; width: 60px; height: 4px; background: #ff6b6b;
+            margin: 10px auto 0; border-radius: 2px;
+        }
+
+        .product-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            border: 1px solid #eee; transition: 0.3s; height: 100%;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: #ff6b6b;
+        }
+
+        .product-img-wrapper {
+            height: 250px; overflow: hidden; position: relative;
+            display: flex; align-items: center; justify-content: center; background: #fff;
+        }
+        .product-img {
+            max-width: 100%; max-height: 100%; object-fit: contain;
+            transition: 0.3s;
+        }
+        .product-card:hover .product-img { transform: scale(1.1); }
+
+        .card-body { padding: 20px; text-align: center; }
+        .product-name {
+            font-size: 16px; font-weight: 600; color: #2f3542;
+            margin-bottom: 10px; height: 44px; overflow: hidden;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+        }
+        .product-price {
+            font-size: 18px; font-weight: 800; color: #ff6b6b; margin-bottom: 15px;
+        }
+
+        /* Footer */
+        footer { background: #2f3542; color: #a4b0be; padding: 40px 0; margin-top: 50px; }
+        footer h5 { color: white; font-weight: 700; margin-bottom: 20px; }
+        footer a { color: #a4b0be; text-decoration: none; display: block; margin-bottom: 10px; }
+        footer a:hover { color: #ff6b6b; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{Fragments/_ncqaheader :: header}"></div>
+
+<div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+
+    <div class="carousel-indicators">
+        <button th:if="${banners != null and !banners.empty}" th:each="b, iterStat : ${banners}"
+                type="button" data-bs-target="#heroCarousel"
+                th:data-bs-slide-to="${iterStat.index}"
+                th:classappend="${iterStat.index == 0} ? 'active' : ''"></button>
+
+        <th:block th:if="${banners == null or banners.empty}">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </th:block>
+    </div>
+
+    <div class="carousel-inner">
+
+        <div th:if="${banners != null and !banners.empty}" th:each="b, iterStat : ${banners}"
+             class="carousel-item" th:classappend="${iterStat.index == 0} ? 'active' : ''">
+            <img th:src="${b.image}" class="d-block w-100" alt="Banner"
+                 onerror="this.src='https://via.placeholder.com/1920x600'">
+            <div class="carousel-caption">
+                <h1>THẾ GIỚI MÔ HÌNH</h1>
+                <p class="fs-5">Khám phá bộ sưu tập Figure & Mario độc đáo nhất</p>
+                <a href="/products" class="btn-cta">MUA NGAY</a>
+            </div>
+        </div>
+
+        <th:block th:if="${banners == null or banners.empty}">
+            <div class="carousel-item active">
+                <img src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" class="d-block w-100" alt="Mario">
+                <div class="carousel-caption">
+                    <h1>THẾ GIỚI MÔ HÌNH</h1>
+                    <p class="fs-5">Khám phá bộ sưu tập Figure & Mario độc đáo nhất</p>
+                    <a href="/products" class="btn-cta">MUA NGAY</a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1608889175123-8ee362201f81?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" class="d-block w-100" alt="Robot">
+                <div class="carousel-caption">
+                    <h1>ROBOT ĐẠI CHIẾN</h1>
+                    <p class="fs-5">Mô hình lắp ráp Gundam chính hãng Nhật Bản</p>
+                    <a href="/products" class="btn-cta">KHÁM PHÁ</a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1587654780291-39c940483713?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80" class="d-block w-100" alt="Lego">
+                <div class="carousel-caption">
+                    <h1>SÁNG TẠO VÔ TẬN</h1>
+                    <p class="fs-5">Bộ sưu tập LEGO Technic & City mới nhất</p>
+                    <a href="/products" class="btn-cta">XEM CHI TIẾT</a>
+                </div>
+            </div>
+        </th:block>
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<div id="shop-area" class="container pb-5">
+    <h2 class="section-title">SẢN PHẨM NỔI BẬT</h2>
+
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-4 col-sm-6" th:each="p : ${products}">
+            <div class="product-card">
+                <div class="product-img-wrapper">
+                    <img th:src="${p.image}" class="product-img"
+                         onerror="this.src='https://via.placeholder.com/300x300.png?text=No+Image'">
+                </div>
+
+                <div class="card-body">
+                    <div class="product-name" th:text="${p.name}">Tên Mô Hình</div>
+                    <div class="product-price" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">
+                        500.000 đ
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <a th:href="@{/product/{id}(id=${p.id})}" class="btn btn-outline-secondary w-50" style="font-size: 14px;">
+                            <i class="fa-solid fa-eye"></i> Chi tiết
+                        </a>
+                        <a th:href="@{/cart/add/{id}(id=${p.id})}" class="btn btn-dark w-50" style="font-size: 14px; background-color: #2f3542; border: none; color: white; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                            <i class="fa-solid fa-cart-shopping"></i> Mua
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${products.empty}" class="text-center py-5">
+        <i class="fa-solid fa-box-open fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">Chưa có sản phẩm nào.</h4>
+        <p>Vui lòng thêm sản phẩm trong trang Admin.</p>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5>NCQA MODELS</h5>
+                <p>Chuyên cung cấp các loại mô hình đồ chơi cao cấp, chính hãng với giá tốt nhất thị trường.</p>
+            </div>
+            <div class="col-md-4">
+                <h5>LIÊN KẾT NHANH</h5>
+                <a href="/">Trang Chủ</a>
+                <a href="/products">Sản Phẩm</a>
+                <a href="/promotions">Khuyến Mãi</a>
+                <a href="/contact">Liên Hệ</a>
+            </div>
+            <div class="col-md-4">
+                <h5>THEO DÕI CHÚNG TÔI</h5>
+                <div style="font-size: 20px; display: flex; gap: 15px;">
+                    <a href="https://web.facebook.com/nguyen.cong.quyen.anh.2024" target="_blank"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="https://www.instagram.com/wuyen_ang" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4 pt-3 border-top border-secondary">
+            © 2025 Copyright by Nguyen Cong Quyen Anh.
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ Thống Quản Trị - Ncqa Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', sans-serif; background-color: #f4f6f9; display: flex; height: 100vh; overflow: hidden; }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; padding: 20px; overflow-y: auto; }
+        .brand { font-size: 22px; font-weight: bold; margin-bottom: 30px; color: #f1c40f; text-align: center; text-transform: uppercase; border-bottom: 1px solid #ffffff33; padding-bottom: 20px;}
+        .menu-item { padding: 12px 15px; cursor: pointer; border-radius: 8px; margin-bottom: 8px; transition: 0.2s; display: flex; align-items: center; gap: 15px; font-size: 15px; color: #ecf0f1; }
+        .menu-item:hover, .menu-item.active { background-color: #34495e; color: #f1c40f; font-weight: 600; }
+        .menu-item i { width: 25px; text-align: center; }
+        .logout-btn { margin-top: auto; background-color: #e74c3c; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; color: white; font-weight: bold; }
+
+        /* CONTENT */
+        .content { flex-grow: 1; padding: 30px; overflow-y: auto; }
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-title { font-size: 24px; color: #2c3e50; font-weight: 800; }
+
+        .btn-add { background-color: #27ae60; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; font-weight: bold; border: none; cursor: pointer; }
+
+        /* TABLE */
+        .toy-table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .toy-table th { background-color: #34495e; color: white; padding: 15px; text-align: left; font-size: 14px; }
+        .toy-table td { padding: 12px 15px; border-bottom: 1px solid #eee; color: #333; vertical-align: middle; font-size: 14px; }
+
+        .action-btn { padding: 6px 10px; border-radius: 4px; color: white; text-decoration: none; font-size: 12px; margin-right: 5px; border: none; cursor: pointer; display: inline-block;}
+        .btn-edit { background-color: #f39c12; }
+        .btn-delete { background-color: #e74c3c; }
+        .btn-info { background-color: #3498db; }
+        .btn-success { background-color: #27ae60; }
+        .img-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #ddd; }
+
+        /* BADGE KHO HÀNG */
+        .badge-warning { background-color: #f39c12; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; margin-top: 5px;}
+        .badge-danger { background-color: #c0392b; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; margin-top: 5px;}
+        .badge-success { background-color: #27ae60; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; display: inline-block; margin-top: 5px;}
+
+        /* MODAL */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; width: 500px; padding: 30px; border-radius: 10px; position: relative; animation: slideDown 0.3s; max-height: 90vh; overflow-y: auto; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #999; }
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
+        .form-input, .form-select, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; outline: none; box-sizing: border-box; }
+        .btn-submit { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="brand"><i class="fa-solid fa-rocket"></i> ADMIN SYSTEM</div>
+
+    <div class="menu-item active" onclick="switchTab('products')"><i class="fa-solid fa-box-open"></i> Sản Phẩm</div>
+    <div class="menu-item" onclick="switchTab('orders')"><i class="fa-solid fa-file-invoice-dollar"></i> Đơn Hàng <span class="badge bg-danger ms-2" style="font-size: 10px; color: white; padding: 2px 5px; border-radius: 4px;" th:text="${orders.size()}"></span></div>
+    <div class="menu-item" onclick="switchTab('feedbacks')"><i class="fa-solid fa-comment-dots"></i> Phản Hồi & Góp Ý</div> <div class="menu-item" onclick="switchTab('inventory')"><i class="fa-solid fa-warehouse"></i> Kho Hàng</div>
+    <div class="menu-item" onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i> Tin Tức & Bài Viết</div>
+    <div class="menu-item" onclick="switchTab('tasks')"><i class="fa-solid fa-list-check"></i> Phân Công Việc</div>
+    <div class="menu-item" onclick="switchTab('banners')"><i class="fa-solid fa-images"></i> Banner Quảng Cáo</div>
+
+    <div style="border-top: 1px solid #ffffff33; margin: 10px 0;"></div>
+
+    <div class="menu-item" onclick="switchTab('vouchers')"><i class="fa-solid fa-ticket"></i> Mã Giảm Giá</div>
+    <div class="menu-item" onclick="switchTab('staffs')"><i class="fa-solid fa-users-gear"></i> Nhân Viên</div>
+    <div class="menu-item" onclick="switchTab('accounts')"><i class="fa-solid fa-user-shield"></i> Tài Khoản</div>
+
+    <a href="/" class="logout-btn"><i class="fa-solid fa-house"></i> Về Trang Chủ</a>
+</div>
+
+<div class="content">
+
+    <div id="tab-products" class="tab-content active">
+        <div class="section-header">
+            <div class="section-title">Danh Sách Sản Phẩm</div>
+            <button class="btn-add" onclick="openAddProductModal()"><i class="fa-solid fa-plus"></i> Thêm Mới</button>
+        </div>
+        <table class="toy-table">
+            <thead><tr><th>ID</th><th>Ảnh</th><th>Tên SP</th><th>Danh Mục</th><th>Giá</th><th>Hành Động</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${products}">
+                <td th:text="${p.id}"></td>
+                <td><img th:src="${p.image}" class="img-thumb"></td>
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.category}"></td>
+                <td th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')}"></td>
+                <td>
+                    <button class="action-btn btn-edit" type="button" th:data-id="${p.id}" th:data-name="${p.name}" th:data-image="${p.image}" th:data-price="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA').replace('.', '')}" th:data-category="${p.category}" onclick="editProduct(this)">Sửa</button>
+                    <a class="action-btn btn-delete" th:href="@{/admin/product/delete/{id}(id=${p.id})}" onclick="return confirm('Xóa?')">Xóa</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="tab-orders" class="tab-content">
+        <div class="section-header"><div class="section-title">Quản Lý Đơn Hàng</div></div>
+        <table class="toy-table">
+            <thead><tr><th>Mã</th><th>Khách Hàng</th><th>Tổng Tiền</th><th>Ngày Đặt</th><th>Trạng Thái</th><th>Quy Trình Xử Lý</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${orders}">
+                <td th:text="'#' + ${o.id}" style="font-weight: bold;"></td>
+                <td>
+                    <div th:text="${o.customerName}"></div>
+                    <div style="font-size: 11px; color: #7f8c8d;" th:text="${o.phone}"></div>
+                </td>
+                <td th:text="${#numbers.formatDecimal(o.totalPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'" style="color: #c0392b; font-weight: bold;"></td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+
+                <td>
+                    <span th:if="${o.status == 0}" style="background:#95a5a6; color:white; padding: 4px 8px; border-radius: 4px; font-size: 11px;">Chờ xử lý</span>
+                    <span th:if="${o.status == 1}" style="background:#3498db; color:white; padding: 4px 8px; border-radius: 4px; font-size: 11px;">Đang đóng gói</span>
+                    <span th:if="${o.status == 2}" style="background:#f39c12; color:white; padding: 4px 8px; border-radius: 4px; font-size: 11px;">Đang vận chuyển</span>
+                    <span th:if="${o.status == 3}" style="background:#27ae60; color:white; padding: 4px 8px; border-radius: 4px; font-size: 11px;">Hoàn thành</span>
+                    <span th:if="${o.status == 4}" style="background:#c0392b; color:white; padding: 4px 8px; border-radius: 4px; font-size: 11px;">Đã hủy</span>
+                </td>
+
+                <td>
+                    <a th:if="${o.status == 0}" th:href="@{/admin/order/update/{id}/1(id=${o.id})}" class="action-btn btn-info" title="Duyệt đơn"><i class="fa-solid fa-box-open"></i> Đóng Gói</a>
+                    <a th:if="${o.status == 1}" th:href="@{/admin/order/update/{id}/2(id=${o.id})}" class="action-btn btn-edit" title="Giao hàng"><i class="fa-solid fa-truck-fast"></i> Vận Chuyển</a>
+                    <a th:if="${o.status == 2}" th:href="@{/admin/order/update/{id}/3(id=${o.id})}" class="action-btn btn-success" title="Hoàn tất"><i class="fa-solid fa-check-double"></i> Giao Thành Công</a>
+                    <a th:if="${o.status < 3}" th:href="@{/admin/order/update/{id}/4(id=${o.id})}" class="action-btn btn-delete" onclick="return confirm('Hủy đơn hàng này?')"><i class="fa-solid fa-xmark"></i> Hủy</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="tab-feedbacks" class="tab-content">
+        <div class="section-header"><div class="section-title">Quản Lý Phản Hồi & Khiếu Nại</div></div>
+        <table class="toy-table">
+            <thead>
+            <tr>
+                <th>Ngày Gửi</th>
+                <th>Email / Tiêu đề</th>
+                <th>Nội Dung</th>
+                <th>Trạng Thái</th>
+                <th>Hành Động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${feedbacks}" th:style="${!f.isRead ? 'background-color: #fff0f0; font-weight: 600;' : ''}">
+                <td th:text="${#temporals.format(f.createdAt, 'HH:mm dd/MM/yyyy')}"></td>
+                <td>
+                    <div th:text="${f.email}" style="font-weight: bold;"></div>
+                    <div style="font-size: 11px; color: #7f8c8d;" th:text="${f.subject}"></div>
+                </td>
+                <td th:text="${f.message}" style="max-width: 350px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></td>
+                <td>
+                    <span th:if="${f.isRead}" class="badge-success">Đã đọc</span>
+                    <span th:unless="${f.isRead}" class="badge-danger">Mới</span>
+                </td>
+                <td>
+                    <a th:unless="${f.isRead}" th:href="@{/admin/feedback/mark-read/{id}(id=${f.id})}" class="action-btn btn-info" title="Đánh dấu đã đọc">Đã Đọc</a>
+                    <a th:href="@{/admin/feedback/delete/{id}(id=${f.id})}" class="action-btn btn-delete" onclick="return confirm('Xóa phản hồi này?')">Xóa</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="tab-inventory" class="tab-content">
+        <div class="section-header"><div class="section-title">Quản Lý Kho Hàng</div></div>
+        <table class="toy-table">
+            <thead><tr><th>Sản Phẩm</th><th>Danh Mục</th><th>Tồn Kho</th><th>Trạng Thái</th><th>Cập Nhật Nhanh</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${products}">
+                <td><img th:src="${p.image}" class="img-thumb"> <span th:text="${p.name}"></span></td>
+                <td th:text="${p.category}"></td>
+                <td th:text="${p.quantity}" style="font-weight: bold; font-size: 16px; color: #2980b9;"></td>
+                <td>
+                    <div th:if="${p.quantity == 0}"><span class="badge-danger"><i class="fa-solid fa-triangle-exclamation"></i> HẾT HÀNG</span></div>
+                    <div th:if="${p.quantity > 0 and p.quantity < 10}"><span class="badge-warning">SẮP HẾT</span></div>
+                    <div th:if="${p.quantity >= 10}"><span class="badge-success">Ổn định</span></div>
+                </td>
+                <td>
+                    <form action="/admin/inventory/update" method="post" style="display: flex; gap: 5px;">
+                        <input type="hidden" name="id" th:value="${p.id}">
+                        <input type="number" name="quantity" th:value="${p.quantity}" style="width: 80px;" min="0">
+                        <button type="submit" class="action-btn btn-success">Lưu</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="tab-news" class="tab-content"><div class="section-header"><div class="section-title">Bài Viết</div><button class="btn-add" onclick="openModal('modal-article')">Viết Bài</button></div><table class="toy-table"><thead><tr><th>Tiêu Đề</th><th>Ngày</th><th>Xóa</th></tr></thead><tbody><tr th:each="a:${articles}"><td th:text="${a.title}"></td><td th:text="${a.createdAt}"></td><td><a class="action-btn btn-delete" th:href="@{/admin/article/delete/{id}(id=${a.id})}">Xóa</a></td></tr></tbody></table></div>
+    <div id="tab-tasks" class="tab-content"><div class="section-header"><div class="section-title">Phân Công</div><button class="btn-add" onclick="openModal('modal-task')">Giao Việc</button></div><table class="toy-table"><thead><tr><th>Việc</th><th>Người Làm</th><th>Trạng Thái</th><th>Xóa</th></tr></thead><tbody><tr th:each="t:${tasks}"><td th:text="${t.title}"></td><td th:text="${t.staff.fullName}"></td><td><span th:text="${t.status}"></span></td><td><a class="action-btn btn-delete" th:href="@{/admin/task/delete/{id}(id=${t.id})}">Xóa</a></td></tr></tbody></table></div>
+    <div id="tab-banners" class="tab-content"><div class="section-header"><div class="section-title">Banner Quảng Cáo</div><button class="btn-add" onclick="openModal('modal-banner')">Thêm</button></div><table class="toy-table"><thead><tr><th>Ảnh</th><th>Tiêu Đề</th><th>Link</th><th>Xóa</th></tr></thead><tbody><tr th:each="b:${banners}"><td><img th:src="${b.image}" style="width:100px;height:50px;object-fit:cover"></td><td th:text="${b.title}"></td><td th:text="${b.link}"></td><td><a class="action-btn btn-delete" th:href="@{/admin/banner/delete/{id}(id=${b.id})}">Xóa</a></td></tr></tbody></table></div>
+
+    <div id="tab-vouchers" class="tab-content"><div class="section-header"><div class="section-title">Mã Giảm Giá</div><button class="btn-add" onclick="openModal('modal-voucher')">Thêm</button></div><table class="toy-table"><thead><tr><th>Code</th><th>Giảm</th><th>Hạn</th><th>Trạng Thái</th><th>Xóa</th></tr></thead><tbody><tr th:each="v:${vouchers}"><td th:text="${v.code}"></td><td th:text="${v.discount}"></td><td th:text="${v.expirationDate}"></td><td><span th:text="${v.status?'Active':'Locked'}"></span></td><td><a class="action-btn btn-delete" th:href="@{/admin/voucher/delete/{id}(id=${v.id})}">Xóa</a></td></tr></tbody></table></div>
+    <div id="tab-staffs" class="tab-content"><div class="section-header"><div class="section-title">Nhân Viên</div><button class="btn-add" onclick="openModal('modal-staff')">Thêm</button></div><table class="toy-table"><thead><tr><th>User</th><th>Tên</th><th>Email</th><th>Xóa</th></tr></thead><tbody><tr th:each="s:${staffs}"><td th:text="${s.username}"></td><td th:text="${s.fullName}"></td><td th:text="${s.email}"></td><td><a class="action-btn btn-delete" th:href="@{/admin/staff/delete/{id}(id=${s.id})}">Xóa</a></td></tr></tbody></table></div>
+    <div id="tab-accounts" class="tab-content">
+        <div class="section-header"><div class="section-title">Tài Khoản</div><button class="btn-add" onclick="openModal('modal-account')">Thêm</button></div>
+        <table class="toy-table"><thead><tr><th>User</th><th>Role</th><th>Trạng Thái</th><th>Xóa</th></tr></thead><tbody><tr th:each="a:${accounts}"><td th:text="${a.username}"></td><td th:text="${a.role}"></td><td th:text="${a.active}"></td><td><a class="action-btn btn-delete" th:href="@{/admin/account/delete/{id}(id=${a.id})}">Xóa</a></td></tr></tbody></table>
+    </div>
+</div>
+
+<div id="modal-product" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModal('modal-product')">&times;</span><h3 id="product-modal-title">Sản Phẩm</h3><form action="/admin/product/save" method="post"><input type="hidden" id="p_id" name="id"><div class="form-group"><label class="form-label">Tên</label><input type="text" id="p_name" name="name" class="form-input" required></div><div class="form-group"><label class="form-label">Danh Mục</label><select name="category" id="p_category" class="form-select"><option value="GUNDAM">Gundam</option><option value="LEGO">Lego</option><option value="FIGURE">Figure</option><option value="CAR">Xe Mô Hình</option><option value="PLUSH">Gấu Bông</option></select></div><div class="form-group"><label class="form-label">Ảnh</label><input type="text" id="p_image" name="image" class="form-input"></div><div class="form-group"><label class="form-label">Giá</label><input type="number" id="p_price" name="price" class="form-input"></div><button type="submit" class="btn-submit">Lưu</button></form></div></div>
+<div id="modal-article" class="modal"><div class="modal-content" style="width: 700px;"><span class="close-modal" onclick="closeModal('modal-article')">&times;</span><h3>Viết Bài</h3><form action="/admin/article/save" method="post"><div class="form-group"><label>Tiêu Đề</label><input type="text" name="title" class="form-input" required></div><div class="form-group"><label>Ảnh Bìa</label><input type="text" name="image" class="form-input" required></div><div class="form-group"><label>Nội Dung</label><textarea name="content" rows="8" class="form-input" required></textarea></div><button type="submit" class="btn-submit">Đăng Bài</button></form></div></div>
+<div id="modal-task" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModal('modal-task')">&times;</span><h3>Giao Việc</h3><form action="/admin/task/save" method="post"><div class="form-group"><label>Tên Công Việc</label><input type="text" name="title" class="form-input" required></div><div class="form-group"><label>Mô tả</label><textarea name="description" class="form-input" rows="3"></textarea></div><div class="form-group"><label>Nhân Viên</label><select name="staff" class="form-select"><option th:each="s : ${staffs}" th:value="${s.id}" th:text="${s.fullName}"></option></select></div><div class="form-group"><label>Hạn Chót</label><input type="date" name="deadline" class="form-input" required></div><button type="submit" class="btn-submit">Giao</button></form></div></div>
+<div id="modal-banner" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModal('modal-banner')">&times;</span><h3>Banner</h3><form action="/admin/banner/save" method="post"><div class="form-group"><label>Ảnh</label><input type="text" name="image" class="form-input"></div><div class="form-group"><label>Tiêu đề</label><input type="text" name="title" class="form-input"></div><div class="form-group"><label>Mô tả</label><input type="text" name="subtitle" class="form-input"></div><div class="form-group"><label>Link</label><input type="text" name="link" class="form-input"></div><button type="submit" class="btn-submit">Lưu</button></form></div></div>
+<div id="modal-voucher" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModal('modal-voucher')">&times;</span><h3>Voucher</h3><form action="/admin/voucher/save" method="post"><div class="form-group"><label>Code</label><input type="text" name="code" class="form-input"></div><div class="form-group"><label>Giảm</label><input type="number" name="discount" class="form-input"></div><div class="form-group"><label>Hạn</label><input type="date" name="expirationDate" class="form-input"></div><button type="submit" class="btn-submit">Lưu</button></form></div></div>
+<div id="modal-staff" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModal('modal-staff')">&times;</span><h3>Nhân Viên</h3><form action="/admin/staff/save" method="post"><div class="form-group"><label>User</label><input type="text" name="username" class="form-input"></div><div class="form-group"><label>Tên</label><input type="text" name="fullName" class="form-input"></div><div class="form-group"><label>Email</label><input type="email" name="email" class="form-input"></div><button type="submit" class="btn-submit">Lưu</button></form></div></div>
+<div id="modal-account" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModal('modal-account')">&times;</span><h3>Tài Khoản</h3><form action="/admin/account/save" method="post"><div class="form-group"><label>User</label><input type="text" name="username" class="form-input"></div><div class="form-group"><label>Pass</label><input type="password" name="password" class="form-input"></div><div class="form-group"><label>Role</label><select name="role" class="form-select"><option value="ADMIN">ADMIN</option><option value="STAFF">STAFF</option><option value="USER">USER</option></select></div><button type="submit" class="btn-submit">Lưu</button></form></div></div>
+
+<script>
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        event.currentTarget.classList.add('active');
+        const url = new URL(window.location); url.searchParams.set('tab', tabName); window.history.pushState({}, '', url);
+    }
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function openAddProductModal() {
+        document.getElementById('product-modal-title').innerText = "Thêm Sản Phẩm";
+        document.getElementById('p_id').value = ''; document.getElementById('p_name').value = '';
+        document.getElementById('p_image').value = ''; document.getElementById('p_price').value = '';
+        openModal('modal-product');
+    }
+    function editProduct(btn) {
+        document.getElementById('product-modal-title').innerText = "Cập Nhật Sản Phẩm";
+        document.getElementById('p_id').value = btn.getAttribute('data-id');
+        document.getElementById('p_name').value = btn.getAttribute('data-name');
+        document.getElementById('p_image').value = btn.getAttribute('data-image');
+        document.getElementById('p_price').value = btn.getAttribute('data-price');
+        document.getElementById('p_category').value = btn.getAttribute('data-category');
+        openModal('modal-product');
+    }
+    window.onload = function() {
+        const params = new URLSearchParams(window.location.search); const tab = params.get('tab');
+        if(tab && document.getElementById('tab-' + tab)) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            const m = document.querySelector(`.menu-item[onclick="switchTab('${tab}')"]`); if(m) m.classList.add('active');
+        }
+    }
+</script>
+</body>
+</html>

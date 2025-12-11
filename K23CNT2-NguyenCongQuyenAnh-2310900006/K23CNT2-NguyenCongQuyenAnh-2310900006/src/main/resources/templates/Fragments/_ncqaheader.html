@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<div th:fragment="header">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. CẤU TRÚC CHUNG --- */
+        .ncqa-header {
+            background-color: #ffffff;
+            height: 80px;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            font-family: 'Poppins', sans-serif;
+            border-bottom: 3px solid #ff6b6b;
+        }
+
+        /* --- 2. LOGO & MENU 3 GẠCH --- */
+        .header-left { display: flex; align-items: center; gap: 20px; }
+
+        .menu-toggle-btn {
+            font-size: 26px; color: #2f3542; cursor: pointer; background: none; border: none; transition: 0.3s; padding: 5px;
+        }
+        .menu-toggle-btn:hover { color: #ff6b6b; transform: scale(1.1); }
+
+        .logo {
+            font-size: 24px; font-weight: 800; color: #2f3542; text-decoration: none; display: flex; align-items: center; gap: 10px; text-transform: uppercase;
+        }
+        .logo i { color: #ff6b6b; font-size: 30px; }
+
+        /* --- 3. THANH TÌM KIẾM --- */
+        .search-bar {
+            display: flex; align-items: center; background: #f1f2f6; padding: 8px 20px; border-radius: 30px; width: 35%; border: 2px solid transparent;
+        }
+        .search-bar:focus-within { background: #ffffff; border-color: #ff6b6b; box-shadow: 0 0 10px rgba(255, 107, 107, 0.2); }
+        .search-bar input { border: none; background: transparent; outline: none; width: 100%; font-size: 14px; }
+        .search-bar button { border: none; background: transparent; cursor: pointer; color: #747d8c; }
+
+        /* --- 4. ACTION ICONS & DROPDOWNS --- */
+        .user-actions { display: flex; align-items: center; gap: 15px; position: relative; }
+
+        .icon-btn {
+            font-size: 20px; color: #2f3542; text-decoration: none;
+            display: flex; align-items: center; justify-content: center;
+            width: 45px; height: 45px; border-radius: 50%;
+            background: #f1f2f6; transition: 0.3s; cursor: pointer; border: none;
+        }
+        .icon-btn:hover, .icon-btn.active {
+            background: #ff6b6b; color: white;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.4);
+        }
+
+        /* --- 5. DROPDOWN CONTENT --- */
+        .dropdown-wrapper { position: relative; }
+
+        .dropdown-content {
+            display: none; position: absolute; right: 0; top: 60px;
+            background-color: white; min-width: 240px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); z-index: 1001;
+            border-radius: 12px; overflow: hidden; border: 1px solid #eee;
+        }
+        .dropdown-content.show { display: block; animation: slideUp 0.2s ease-out; }
+
+        .dropdown-content a {
+            color: #333; padding: 12px 20px; text-decoration: none;
+            display: flex; align-items: center; gap: 10px; font-size: 14px; transition: 0.2s;
+        }
+        .dropdown-content a:hover { background-color: #fff2f2; color: #ff6b6b; }
+
+        .user-info { padding: 15px; background: linear-gradient(135deg, #ff9f43, #ff6b6b); color: white; text-align: center; }
+
+        /* --- 6. SIDEBAR MENU --- */
+        .sidebar-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 2000; display: none; opacity: 0; transition: opacity 0.3s;
+        }
+        .sidebar-overlay.active { display: block; opacity: 1; }
+
+        .sidebar-menu {
+            position: fixed; top: 0; left: -300px; width: 280px; height: 100%;
+            background: white; z-index: 2001; box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            transition: 0.3s ease-in-out; display: flex; flex-direction: column;
+        }
+        .sidebar-menu.active { left: 0; }
+
+        .sidebar-header {
+            padding: 20px; background: #ff6b6b; color: white;
+            display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold;
+        }
+        .close-btn { font-size: 24px; cursor: pointer; color: white; transition: 0.2s; }
+        .close-btn:hover { transform: rotate(90deg); }
+
+        .sidebar-links { list-style: none; padding: 0; margin: 0; flex-grow: 1; overflow-y: auto; }
+        .sidebar-links li { border-bottom: 1px solid #f1f1f1; }
+        .sidebar-links a {
+            display: flex; padding: 15px 25px; color: #333; text-decoration: none;
+            font-size: 16px; font-weight: 500; transition: 0.2s; align-items: center; gap: 15px;
+        }
+        .sidebar-links a i { width: 25px; text-align: center; color: #ff6b6b; }
+        .sidebar-links a:hover { background: #fff0f0; color: #ff6b6b; padding-left: 35px; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+
+    <header class="ncqa-header">
+
+        <div class="header-left">
+            <button class="menu-toggle-btn" onclick="toggleSidebar()">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="/" class="logo"><i class="fa-solid fa-robot"></i> NCQA MODELS</a>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" placeholder="Tìm kiếm mô hình...">
+            <button><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+
+        <div class="user-actions">
+
+            <div class="dropdown-wrapper">
+                <button class="icon-btn" id="cartBtn" onclick="toggleCartMenu(event)">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </button>
+
+                <div class="dropdown-content" id="cartMenu">
+                    <div class="user-info" style="padding: 10px; font-size: 14px;">
+                        <i class="fa-solid fa-bag-shopping"></i> MUA SẮM
+                    </div>
+                    <a href="/cart"><i class="fa-solid fa-cart-arrow-down"></i> Giỏ hàng của tôi</a>
+                    <a href="/order-history"><i class="fa-solid fa-file-invoice-dollar"></i> Đơn hàng đã mua</a>
+                </div>
+            </div>
+
+            <div class="dropdown-wrapper">
+                <button class="icon-btn" id="userBtn" onclick="toggleUserMenu(event)">
+                    <i class="fa-solid fa-user-astronaut"></i>
+                </button>
+
+                <div class="dropdown-content" id="userMenu">
+                    <div sec:authorize="!isAuthenticated()">
+                        <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Đăng Nhập</a>
+                        <a href="/register"><i class="fa-solid fa-user-plus"></i> Đăng Ký</a>
+                    </div>
+
+                    <div sec:authorize="isAuthenticated()">
+                        <div class="user-info">Xin chào, <b sec:authentication="name">User</b></div>
+
+                        <a href="/admin" sec:authorize="hasAuthority('ADMIN')" style="color: #ff4757;">
+                            <i class="fa-solid fa-shield-halved"></i> Trang Quản Trị
+                        </a>
+
+                        <a href="/staff/tasks" sec:authorize="hasAuthority('STAFF')" style="color: #2980b9;">
+                            <i class="fa-solid fa-clipboard-check"></i> Việc Của Tôi
+                        </a>
+
+                        <a href="/staff/orders" sec:authorize="hasAuthority('STAFF')" style="color: #e67e22;">
+                            <i class="fa-solid fa-truck-ramp-box"></i> Xử Lý Đơn Hàng
+                        </a>
+
+                        <a href="/profile"><i class="fa-solid fa-id-card"></i> Hồ sơ cá nhân</a>
+                        <a href="/logout" style="border-top: 1px solid #eee;">
+                            <i class="fa-solid fa-power-off"></i> Đăng Xuất
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <span>MENU CHÍNH</span>
+            <i class="fa-solid fa-xmark close-btn" onclick="toggleSidebar()"></i>
+        </div>
+        <ul class="sidebar-links">
+            <li><a href="/"><i class="fa-solid fa-house"></i> Trang Chủ</a></li>
+            <li><a href="/products"><i class="fa-solid fa-box-open"></i> Sản Phẩm</a></li>
+            <li><a href="/promotions" style="color: #ff6b6b; font-weight: bold;"><i class="fa-solid fa-tags"></i> Khuyến Mãi HOT</a></li>
+            <li><a href="/services"><i class="fa-solid fa-screwdriver-wrench"></i> Dịch Vụ</a></li>
+            <li><a href="/news"><i class="fa-regular fa-newspaper"></i> Tin Tức</a></li>
+            <li><a href="/contact"><i class="fa-solid fa-envelope"></i> Liên Hệ & Góp Ý</a></li>
+        </ul>
+    </div>
+
+    <script>
+        // 1. Sidebar (3 gạch)
+        function toggleSidebar() {
+            document.getElementById("sidebarMenu").classList.toggle("active");
+            document.getElementById("sidebarOverlay").classList.toggle("active");
+        }
+
+        // 2. User Menu
+        function toggleUserMenu(e) {
+            e.stopPropagation();
+            // Đóng menu Cart nếu đang mở
+            document.getElementById("cartMenu").classList.remove("show");
+            document.getElementById("cartBtn").classList.remove("active");
+
+            // Bật/Tắt menu User
+            document.getElementById("userMenu").classList.toggle("show");
+            document.getElementById("userBtn").classList.toggle("active");
+        }
+
+        // 3. Cart Menu (MỚI)
+        function toggleCartMenu(e) {
+            e.stopPropagation();
+            // Đóng menu User nếu đang mở
+            document.getElementById("userMenu").classList.remove("show");
+            document.getElementById("userBtn").classList.remove("active");
+
+            // Bật/Tắt menu Cart
+            document.getElementById("cartMenu").classList.toggle("show");
+            document.getElementById("cartBtn").classList.toggle("active");
+        }
+
+        // 4. Bấm ra ngoài thì đóng hết
+        window.onclick = function(e) {
+            // Đóng User Menu
+            if (!e.target.closest('#userBtn') && !e.target.closest('#userMenu')) {
+                document.getElementById("userMenu").classList.remove("show");
+                document.getElementById("userBtn").classList.remove("active");
+            }
+            // Đóng Cart Menu
+            if (!e.target.closest('#cartBtn') && !e.target.closest('#cartMenu')) {
+                document.getElementById("cartMenu").classList.remove("show");
+                document.getElementById("cartBtn").classList.remove("active");
+            }
+        }
+    </script>
+</div>
+
+</body>
+</html>

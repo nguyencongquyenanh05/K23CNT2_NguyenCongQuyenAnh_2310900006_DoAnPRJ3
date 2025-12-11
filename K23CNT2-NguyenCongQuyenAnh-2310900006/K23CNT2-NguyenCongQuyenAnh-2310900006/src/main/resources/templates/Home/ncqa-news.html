@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tin Tức & Sự Kiện - Ncqa Models</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f9f9f9; }
+
+        /* BANNER */
+        .news-banner {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+        .news-banner h1 { font-size: 3rem; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; }
+
+        /* TIN NỔI BẬT (BÊN TRÁI) */
+        .main-news-card {
+            border: none; border-radius: 15px; overflow: hidden; position: relative; height: 400px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .main-news-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .main-news-card:hover img { transform: scale(1.1); }
+        .main-news-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            padding: 30px; color: white;
+        }
+        .badge-cat { background: #ff6b6b; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+
+        /* TIN THƯỜNG (GRID) */
+        .news-card {
+            background: white; border: none; border-radius: 10px; overflow: hidden;
+            transition: 0.3s; height: 100%; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column;
+        }
+        .news-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .news-img { height: 200px; object-fit: cover; width: 100%; }
+        .news-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .news-date { color: #888; font-size: 13px; margin-bottom: 10px; display: block; }
+        .news-title {
+            font-weight: 700; color: #2f3542; font-size: 18px; line-height: 1.4; margin-bottom: 10px;
+            display: block; text-decoration: none;
+            /* Giới hạn 2 dòng tiêu đề */
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .news-title:hover { color: #ff6b6b; }
+        .news-desc {
+            color: #666; font-size: 14px; line-height: 1.6; margin-bottom: 15px;
+            /* Giới hạn 3 dòng mô tả */
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
+
+        /* SIDEBAR (BÊN PHẢI) */
+        .sidebar-box { background: white; padding: 25px; border-radius: 10px; margin-bottom: 30px; border: 1px solid #eee; }
+        .sidebar-title { font-weight: 700; font-size: 18px; margin-bottom: 20px; border-left: 4px solid #ff6b6b; padding-left: 15px; color: #2f3542; }
+        .cat-list a { display: block; padding: 10px 0; border-bottom: 1px dashed #eee; color: #555; text-decoration: none; transition: 0.2s; }
+        .cat-list a:hover { color: #ff6b6b; padding-left: 5px; }
+        .cat-list span { float: right; color: #ccc; font-size: 12px; }
+
+        .btn-read-more {
+            color: #ff6b6b; font-weight: 600; text-decoration: none; font-size: 14px; margin-top: auto; display: inline-block;
+        }
+        .btn-read-more:hover { color: #2f3542; text-decoration: underline; }
+
+        /* Footer */
+        footer { background: #2f3542; color: #a4b0be; padding: 40px 0; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{Fragments/_ncqaheader :: header}"></div>
+
+<div class="news-banner">
+    <div>
+        <h1>Tin Tức & Sự Kiện</h1>
+        <p>Cập nhật những thông tin mới nhất về thế giới mô hình</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+
+        <div class="col-lg-8">
+
+            <div class="mb-5">
+                <div class="main-news-card">
+                    <img src="https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Gundam">
+                    <div class="main-news-overlay">
+                        <span class="badge-cat mb-2">Sự Kiện HOT</span>
+                        <h2 class="fw-bold">Đại Tiệc Mô Hình Gundam Expo 2025 Sắp Diễn Ra Tại Hà Nội</h2>
+                        <p class="mb-0 d-none d-md-block">Cơ hội chiêm ngưỡng những mẫu Gunpla giới hạn và tham gia cuộc thi lắp ráp mô hình lớn nhất năm...</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="fw-bold mb-4" style="color: #2f3542; border-bottom: 2px solid #eee; padding-bottom: 10px;">
+                <i class="fa-regular fa-newspaper"></i> Bài Viết Mới Nhất
+            </h3>
+
+            <div class="row g-4">
+
+                <div th:if="${articles == null or articles.empty}" class="col-12 text-center py-4">
+                    <p class="text-muted">Chưa có bài viết nào được cập nhật.</p>
+                </div>
+
+                <div class="col-md-6" th:each="a : ${articles}">
+                    <div class="news-card">
+                        <img th:src="${a.image}" class="news-img" alt="Ảnh bài viết"
+                             onerror="this.src='https://via.placeholder.com/500x300?text=News+Image'">
+
+                        <div class="news-body">
+                                <span class="news-date">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span th:text="${a.createdAt}">2025-01-01</span> |
+                                    <i class="fa-solid fa-user-pen"></i>
+                                    <span th:text="${a.author}">Admin</span>
+                                </span>
+
+                            <a th:href="@{/news/detail/{id}(id=${a.id})}" class="news-title" th:text="${a.title}">Tiêu đề bài viết</a>
+                            <p class="news-desc" th:text="${a.content}">Nội dung tóm tắt...</p>
+
+                            <a th:href="@{/news/detail/{id}(id=${a.id})}" class="btn-read-more">Đọc tiếp →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 text-center" th:if="${hasMore}">
+                <button class="btn btn-outline-dark px-4" onclick="alert('Đang tải thêm bài viết...')">Xem Thêm</button>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="sidebar-box">
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Tìm bài viết...">
+                    <button class="btn btn-dark"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </div>
+
+            <div class="sidebar-box">
+                <h4 class="sidebar-title">DANH MỤC</h4>
+                <div class="cat-list">
+                    <a href="#">Tin Tức Chung <span>(12)</span></a>
+                    <a href="#">Review Sản Phẩm <span>(5)</span></a>
+                    <a href="#">Hướng Dẫn (Tips & Tricks) <span>(8)</span></a>
+                    <a href="#">Sự Kiện & Khuyến Mãi <span>(3)</span></a>
+                    <a href="#">Cộng Đồng Mô Hình <span>(10)</span></a>
+                </div>
+            </div>
+
+            <div class="sidebar-box p-0 overflow-hidden border-0">
+                <img src="https://via.placeholder.com/400x300?text=QC+Mô+Hình+Giảm+Giá" style="width: 100%;">
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5 style="color: white; font-weight: 700; margin-bottom: 20px;">NCQA MODELS</h5>
+                <p style="color: #a4b0be;">Chuyên cung cấp các loại mô hình đồ chơi cao cấp, chính hãng với giá tốt nhất thị trường.</p>
+            </div>
+            <div class="col-md-4">
+                <h5 style="color: white; font-weight: 700; margin-bottom: 20px;">LIÊN KẾT NHANH</h5>
+                <a href="/" style="color: #a4b0be; text-decoration: none; display: block; margin-bottom: 10px;">Trang Chủ</a>
+                <a href="/products" style="color: #a4b0be; text-decoration: none; display: block; margin-bottom: 10px;">Sản Phẩm</a>
+                <a href="/promotions" style="color: #a4b0be; text-decoration: none; display: block; margin-bottom: 10px;">Khuyến Mãi</a>
+                <a href="/contact" style="color: #a4b0be; text-decoration: none; display: block; margin-bottom: 10px;">Liên Hệ</a>
+            </div>
+            <div class="col-md-4">
+                <h5 style="color: white; font-weight: 700; margin-bottom: 20px;">THEO DÕI CHÚNG TÔI</h5>
+                <div style="font-size: 20px; display: flex; gap: 15px;">
+                    <a href="#" style="color: #a4b0be;"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" style="color: #a4b0be;"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" style="color: #a4b0be;"><i class="fa-brands fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4 pt-3 border-top border-secondary" style="color: #a4b0be;">
+            © 2025 Copyright by Nguyen Cong Quyen Anh.
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
